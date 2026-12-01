@@ -1,7 +1,6 @@
-import { useReducedMotion } from "motion/react"
-import { Bar, BarChart, Cell, CartesianGrid, XAxis } from "recharts"
+import { EvilBarChart } from "@/components/evilcharts/charts/recharts-bar-chart"
+import type { ChartConfig } from "@/components/evilcharts/ui/recharts-chart"
 import type { BucketUnit, ChartBucket } from "@/lib/githubSeries"
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
@@ -25,12 +24,11 @@ function tooltipLabel(bucket: ChartBucket, unit: BucketUnit) {
 const chartConfig = {
   count: {
     label: "Atividade",
-    color: "var(--chart-1)",
+    colors: { light: ["var(--chart-1)"], dark: ["var(--chart-1)"] },
   },
 } satisfies ChartConfig
 
 export function GitHubCommitChart({ buckets, unit }: { buckets: ChartBucket[]; unit: BucketUnit }) {
-  const reducedMotion = useReducedMotion()
   const currentYear = buckets.at(-1)?.to.slice(0, 4) ?? ""
   const data = buckets.map((bucket) => ({
     ...bucket,
@@ -47,55 +45,22 @@ export function GitHubCommitChart({ buckets, unit }: { buckets: ChartBucket[]; u
     )
   }
 
-  const lastIndex = data.length - 1
+  const dense = unit === "day" && data.length > 14
 
   return (
-    <ChartContainer config={chartConfig} className="h-[220px] w-full">
-      <BarChart data={data} margin={{ left: 4, right: 4, top: 8, bottom: 0 }} barCategoryGap={unit === "day" && data.length > 14 ? "22%" : "32%"}>
-        <CartesianGrid vertical={false} strokeDasharray="3 4" stroke="var(--border)" />
-        <XAxis
-          dataKey="label"
-          tickLine={false}
-          axisLine={false}
-          interval={unit === "day" && data.length > 14 ? "preserveStartEnd" : 0}
-          minTickGap={18}
-          tickMargin={10}
-          fontSize={11}
-        />
-        <ChartTooltip
-          cursor={{ fill: "var(--muted)", opacity: 0.4 }}
-          content={
-            <ChartTooltipContent
-              hideIndicator
-              labelFormatter={(_, payload) => payload?.[0]?.payload.tooltip}
-              formatter={(value) => (
-                <span className="font-medium text-foreground tabular-nums">
-                  {value as number} {(value as number) === 1 ? "contribuição" : "contribuições"}
-                </span>
-              )}
-            />
-          }
-        />
-        <Bar
-          dataKey="count"
-          name="Atividade"
-          radius={[4, 4, 1, 1]}
-          maxBarSize={28}
-          minPointSize={2}
-          isAnimationActive={!reducedMotion}
-          animationBegin={0}
-          animationDuration={600}
-          animationEasing="ease-out"
-        >
-          {data.map((bucket, index) => (
-            <Cell
-              key={bucket.from}
-              fill="var(--color-count)"
-              fillOpacity={index === lastIndex ? 1 : bucket.count === 0 ? 0.2 : 0.6}
-            />
-          ))}
-        </Bar>
-      </BarChart>
-    </ChartContainer>
+    <EvilBarChart data={data} config={chartConfig} className="h-[220px] w-full" barCategoryGap={dense ? 1 : 6} barRadius={4}>
+      <EvilBarChart.Grid vertical={false} />
+      <EvilBarChart.XAxis dataKey="label" interval={dense ? "preserveStartEnd" : 0} minTickGap={18} tickMargin={10} fontSize={11} />
+      <EvilBarChart.Tooltip
+        hideIndicator
+        labelFormatter={(_, payload) => payload?.[0]?.payload.tooltip}
+        formatter={(value) => (
+          <span className="font-medium text-foreground tabular-nums">
+            {value as number} {(value as number) === 1 ? "contribuição" : "contribuições"}
+          </span>
+        )}
+      />
+      <EvilBarChart.Bar dataKey="count" variant="gradient" barProps={{ maxBarSize: 10 }} />
+    </EvilBarChart>
   )
 }
