@@ -1,7 +1,6 @@
-import { useReducedMotion } from "motion/react"
-import { Bar, BarChart, XAxis } from "recharts"
+import { EvilBarChart } from "@/components/evilcharts/charts/recharts-bar-chart"
+import type { ChartConfig } from "@/components/evilcharts/ui/recharts-chart"
 import { formatMinutes } from "@/lib/format"
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 
 type Point = { day: string; minutes: number }
 
@@ -18,12 +17,11 @@ function formatLongDate(dayKey: string): string {
 const chartConfig = {
   minutes: {
     label: "Foco",
-    color: "var(--chart-1)",
+    colors: { light: ["var(--chart-1)"], dark: ["var(--chart-1)"] },
   },
 } satisfies ChartConfig
 
 export function FocusTrendChart({ data }: { data: Point[] }) {
-  const reducedMotion = useReducedMotion()
   const hasData = data.some((p) => p.minutes > 0)
 
   if (!hasData) {
@@ -38,44 +36,17 @@ export function FocusTrendChart({ data }: { data: Point[] }) {
   const ticks = tickIndexes.map((i) => data[i].day)
 
   return (
-    <ChartContainer config={chartConfig} className="h-[200px] w-full">
-      <BarChart data={data} margin={{ left: 14, right: 14, top: 8, bottom: 0 }} barCategoryGap="18%">
-        <XAxis
-          dataKey="day"
-          tickLine={false}
-          axisLine={false}
-          ticks={ticks}
-          interval={0}
-          tickFormatter={formatShortDate}
-          tickMargin={8}
-          fontSize={10}
-        />
-        <ChartTooltip
-          cursor={false}
-          content={
-            <ChartTooltipContent
-              hideIndicator
-              labelFormatter={(value) => formatLongDate(value as string)}
-              formatter={(value) => (
-                <span className="font-medium text-foreground tabular-nums">{formatMinutes(value as number)}</span>
-              )}
-            />
-          }
-        />
-        <Bar
-          dataKey="minutes"
-          name="Foco"
-          fill="var(--color-minutes)"
-          radius={[3, 3, 1, 1]}
-          maxBarSize={22}
-          activeBar={{ fill: "var(--color-minutes)", fillOpacity: 1, stroke: "none" }}
-          fillOpacity={0.7}
-          isAnimationActive={!reducedMotion}
-          animationBegin={550}
-          animationDuration={900}
-          animationEasing="ease-out"
-        />
-      </BarChart>
-    </ChartContainer>
+    <EvilBarChart data={data} config={chartConfig} className="h-[200px] w-full" barCategoryGap={data.length > 14 ? 1 : 6} barRadius={4}>
+      <EvilBarChart.Grid vertical={false} />
+      <EvilBarChart.XAxis dataKey="day" ticks={ticks} interval={0} tickFormatter={formatShortDate} fontSize={10} />
+      <EvilBarChart.Tooltip
+        hideIndicator
+        labelFormatter={(value) => formatLongDate(String(value))}
+        formatter={(value) => (
+          <span className="font-medium text-foreground tabular-nums">{formatMinutes(value as number)}</span>
+        )}
+      />
+      <EvilBarChart.Bar dataKey="minutes" variant="gradient" />
+    </EvilBarChart>
   )
 }
