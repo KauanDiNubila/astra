@@ -93,6 +93,10 @@ public class User {
         this.passwordHash = Objects.requireNonNull(passwordHash);
     }
 
+    public void removePassword() {
+        this.passwordHash = null;
+    }
+
     public void checkCanDeleteOwnAccount() {
         if (role == Role.OWNER) {
             throw new ConflictException("A conta owner não pode ser excluída por aqui");

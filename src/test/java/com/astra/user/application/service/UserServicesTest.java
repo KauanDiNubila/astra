@@ -22,6 +22,7 @@ import com.astra.user.application.port.out.LoadUserPort;
 import com.astra.user.application.port.out.OAuthConnectionPort;
 import com.astra.user.application.port.out.PasswordHasherPort;
 import com.astra.user.application.port.out.PublishUserRegisteredPort;
+import com.astra.user.application.port.out.RevokeAllRefreshTokensPort;
 import com.astra.user.application.port.out.UpdateUserPort;
 import com.astra.user.domain.Role;
 import com.astra.user.domain.User;
@@ -114,12 +115,29 @@ class UserServicesTest {
         UUID existing = UUID.randomUUID();
         when(connections.findUserId("google", "sub")).thenReturn(Optional.of(existing));
 
-        UUID id = new OAuthLogInService(connections, loadUserPort, createUserPort, publisher, tags, CLOCK)
+        UUID id = new OAuthLogInService(connections, loadUserPort, createUserPort, publisher, updateUserPort,
+                mock(RevokeAllRefreshTokensPort.class), tags, CLOCK)
                 .logIn(new OAuthLogInCommand("google", "sub", "a@astra.local", "A"));
 
         assertThat(id).isEqualTo(existing);
         verify(createUserPort, never()).create(any());
         verify(connections, never()).create(any());
+    }
+
+    @Test
+    void oauthVinculadoAContaComSenhaApagaASenhaEDerrubaAsSessoes() {
+        User user = stored("hash");
+        when(connections.findUserId("google", "sub")).thenReturn(Optional.empty());
+        RevokeAllRefreshTokensPort revoke = mock(RevokeAllRefreshTokensPort.class);
+
+        UUID id = new OAuthLogInService(connections, loadUserPort, createUserPort, publisher, updateUserPort,
+                revoke, tags, CLOCK)
+                .logIn(new OAuthLogInCommand("google", "sub", user.getEmail(), "A"));
+
+        assertThat(id).isEqualTo(user.getId());
+        assertThat(user.hasPassword()).isFalse();
+        verify(updateUserPort).update(user);
+        verify(revoke).revokeAllFor(user.getId(), OffsetDateTime.now(CLOCK));
     }
 
     @Test
