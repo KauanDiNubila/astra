@@ -15,6 +15,7 @@ import com.astra.TestcontainersConfiguration;
 import com.astra.shared.crypto.JwtService;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
+import jakarta.servlet.http.Cookie;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -188,18 +189,24 @@ class UserAccountIntegrationTest {
     }
 
     @Test
-    void trocarSenhaConfereAAtualEPassaAValerANova() throws Exception {
+    void trocarSenhaConfereAAtualPassaAValerANovaEDerrubaAsOutrasSessoes() throws Exception {
         Account account = register("Senha");
+        Cookie otherDevice = login(account.email(), PASSWORD).andExpect(status().isOk())
+                .andReturn().getResponse().getCookie("astra_refresh_token");
 
         call(account, put("/me/password"), "{\"currentPassword\":\"errada\",\"newPassword\":\"" + NEW_PASSWORD + "\"}")
                 .andExpect(status().isConflict());
         call(account, put("/me/password"), "{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"curta\"}")
                 .andExpect(status().isBadRequest());
-        call(account, put("/me/password"),
+        Cookie thisDevice = call(account, put("/me/password"),
                 "{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"" + NEW_PASSWORD + "\"}")
-                .andExpect(status().isNoContent());
+                .andExpect(status().isNoContent())
+                .andReturn().getResponse().getCookie("astra_refresh_token");
 
         entityManager.flush();
+        entityManager.clear();
+        mockMvc.perform(post("/auth/refresh").cookie(otherDevice)).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/auth/refresh").cookie(thisDevice)).andExpect(status().isOk());
         login(account.email(), NEW_PASSWORD).andExpect(status().isOk());
         login(account.email(), PASSWORD).andExpect(status().isUnauthorized());
     }

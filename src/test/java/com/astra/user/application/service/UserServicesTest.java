@@ -142,17 +142,21 @@ class UserServicesTest {
 
     @Test
     void trocarSenhaConfereAAtualAntesDeCifrarANova() {
-        ChangePasswordService service = new ChangePasswordService(loadUserPort, updateUserPort, hasher, breach);
+        RevokeAllRefreshTokensPort revoke = mock(RevokeAllRefreshTokensPort.class);
+        ChangePasswordService service = new ChangePasswordService(loadUserPort, updateUserPort, hasher, breach, revoke,
+                CLOCK);
         User user = stored("hash");
 
         assertThatThrownBy(() -> service.change(new ChangePasswordCommand(user.getId(), "errada", PASSWORD)))
                 .hasMessage("Senha atual incorreta");
         verify(hasher, never()).hash(any());
+        verify(revoke, never()).revokeAllFor(any(), any());
 
         when(hasher.matches("certa", "hash")).thenReturn(true);
         when(hasher.hash(PASSWORD)).thenReturn("nova");
         service.change(new ChangePasswordCommand(user.getId(), "certa", PASSWORD));
         assertThat(user.getPasswordHash()).isEqualTo("nova");
         verify(updateUserPort).update(user);
+        verify(revoke).revokeAllFor(user.getId(), OffsetDateTime.now(CLOCK));
     }
 }

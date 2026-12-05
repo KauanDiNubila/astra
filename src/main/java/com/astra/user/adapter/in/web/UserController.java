@@ -3,7 +3,6 @@ package com.astra.user.adapter.in.web;
 import com.astra.shared.CurrentUserProvider;
 import com.astra.shared.exception.ConflictException;
 import com.astra.user.application.port.in.AcceptTermsUseCase;
-import com.astra.user.application.port.in.ChangePasswordUseCase;
 import com.astra.user.application.port.in.GetAvatarQuery;
 import com.astra.user.application.port.in.GetUserQuery;
 import com.astra.user.application.port.in.UpdateAvatarCommand;
@@ -34,20 +33,18 @@ class UserController {
     private final GetUserQuery getUserQuery;
     private final UpdateProfileUseCase updateProfileUseCase;
     private final AcceptTermsUseCase acceptTermsUseCase;
-    private final ChangePasswordUseCase changePasswordUseCase;
     private final UpdateAvatarUseCase updateAvatarUseCase;
     private final GetAvatarQuery getAvatarQuery;
     private final CurrentUserProvider currentUserProvider;
 
     UserController(GetUserQuery getUserQuery, UpdateProfileUseCase updateProfileUseCase,
                    AcceptTermsUseCase acceptTermsUseCase,
-                   ChangePasswordUseCase changePasswordUseCase, UpdateAvatarUseCase updateAvatarUseCase,
+                   UpdateAvatarUseCase updateAvatarUseCase,
                    GetAvatarQuery getAvatarQuery,
                    CurrentUserProvider currentUserProvider) {
         this.getUserQuery = getUserQuery;
         this.updateProfileUseCase = updateProfileUseCase;
         this.acceptTermsUseCase = acceptTermsUseCase;
-        this.changePasswordUseCase = changePasswordUseCase;
         this.updateAvatarUseCase = updateAvatarUseCase;
         this.getAvatarQuery = getAvatarQuery;
         this.currentUserProvider = currentUserProvider;
@@ -70,12 +67,6 @@ class UserController {
     @PostMapping("/me/terms")
     UserResponse acceptTerms() {
         return acceptTermsUseCase.accept(currentUser());
-    }
-
-    @PutMapping("/me/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        changePasswordUseCase.change(request.toCommand(currentUser()));
     }
 
     @PostMapping("/me/avatar")

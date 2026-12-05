@@ -6,8 +6,11 @@ import com.astra.user.application.port.in.ChangePasswordUseCase;
 import com.astra.user.application.port.out.CheckPasswordBreachPort;
 import com.astra.user.application.port.out.LoadUserPort;
 import com.astra.user.application.port.out.PasswordHasherPort;
+import com.astra.user.application.port.out.RevokeAllRefreshTokensPort;
 import com.astra.user.application.port.out.UpdateUserPort;
 import com.astra.user.domain.User;
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,12 +21,16 @@ class ChangePasswordService implements ChangePasswordUseCase {
     private final UpdateUserPort updateUserPort;
     private final PasswordHasherPort passwordHasherPort;
     private final CheckPasswordBreachPort checkPasswordBreachPort;
+    private final RevokeAllRefreshTokensPort revokeAllRefreshTokensPort;
+    private final Clock clock;
 
-    ChangePasswordService(LoadUserPort loadUserPort, UpdateUserPort updateUserPort, PasswordHasherPort passwordHasherPort, CheckPasswordBreachPort checkPasswordBreachPort) {
+    ChangePasswordService(LoadUserPort loadUserPort, UpdateUserPort updateUserPort, PasswordHasherPort passwordHasherPort, CheckPasswordBreachPort checkPasswordBreachPort, RevokeAllRefreshTokensPort revokeAllRefreshTokensPort, Clock clock) {
         this.loadUserPort = loadUserPort;
         this.updateUserPort = updateUserPort;
         this.passwordHasherPort = passwordHasherPort;
         this.checkPasswordBreachPort = checkPasswordBreachPort;
+        this.revokeAllRefreshTokensPort = revokeAllRefreshTokensPort;
+        this.clock = clock;
     }
 
     @Override
@@ -39,5 +46,6 @@ class ChangePasswordService implements ChangePasswordUseCase {
         }
         user.changePasswordHash(passwordHasherPort.hash(command.newPassword()));
         updateUserPort.update(user);
+        revokeAllRefreshTokensPort.revokeAllFor(user.getId(), OffsetDateTime.now(clock));
     }
 }
