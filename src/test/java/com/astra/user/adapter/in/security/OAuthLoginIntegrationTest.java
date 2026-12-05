@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.astra.TestcontainersConfiguration;
 import com.astra.shared.crypto.JwtService;
 import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
+import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +44,9 @@ class OAuthLoginIntegrationTest {
 
     @Autowired
     private GoogleOidcUserService googleOidcUserService;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private static OidcUser google(String subject, String email, String name) {
         OidcIdToken token = new OidcIdToken("token", Instant.now(), Instant.now().plusSeconds(60),
@@ -82,22 +87,32 @@ class OAuthLoginIntegrationTest {
     }
 
     @Test
-    void googleComEmailDeContaExistenteVinculaAEssaConta() throws Exception {
+    void googleComEmailDeContaExistenteVinculaETiraASenhaDeQuemCriou() throws Exception {
         String email = "existente-" + UUID.randomUUID() + "@astra.local";
+        String credentials = "{\"email\":\"" + email + "\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}";
         String body = mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Existente\",\"email\":\"" + email
-                                + "\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))
+                        .content("{\"name\":\"Existente\"," + credentials.substring(1)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         UUID existing = UUID.fromString(JsonPath.read(body, "$.id"));
+        Cookie refresh = mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(credentials))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getCookie("astra_refresh_token");
+        assertThat(refresh).isNotNull();
 
         UUID linked = signInWithGoogle("sub-" + UUID.randomUUID(), email, "Qualquer");
+        entityManager.flush();
+        entityManager.clear();
 
         assertThat(linked).isEqualTo(existing);
         call(existing, get("/me"), null)
                 .andExpect(jsonPath("$.name").value("Existente"))
-                .andExpect(jsonPath("$.hasPassword").value(true));
+                .andExpect(jsonPath("$.hasPassword").value(false));
+        mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(credentials))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/auth/refresh").cookie(refresh))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

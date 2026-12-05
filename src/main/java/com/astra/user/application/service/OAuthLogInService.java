@@ -6,6 +6,8 @@ import com.astra.user.application.port.out.CreateUserPort;
 import com.astra.user.application.port.out.LoadUserPort;
 import com.astra.user.application.port.out.OAuthConnectionPort;
 import com.astra.user.application.port.out.PublishUserRegisteredPort;
+import com.astra.user.application.port.out.RevokeAllRefreshTokensPort;
+import com.astra.user.application.port.out.UpdateUserPort;
 import com.astra.user.domain.OAuthConnection;
 import com.astra.user.domain.User;
 import java.time.Clock;
@@ -22,14 +24,18 @@ class OAuthLogInService implements OAuthLogInUseCase {
     private final LoadUserPort loadUserPort;
     private final CreateUserPort createUserPort;
     private final PublishUserRegisteredPort publishUserRegisteredPort;
+    private final UpdateUserPort updateUserPort;
+    private final RevokeAllRefreshTokensPort revokeAllRefreshTokensPort;
     private final TagGenerator tagGenerator;
     private final Clock clock;
 
-    OAuthLogInService(OAuthConnectionPort oAuthConnectionPort, LoadUserPort loadUserPort, CreateUserPort createUserPort, PublishUserRegisteredPort publishUserRegisteredPort, TagGenerator tagGenerator, Clock clock) {
+    OAuthLogInService(OAuthConnectionPort oAuthConnectionPort, LoadUserPort loadUserPort, CreateUserPort createUserPort, PublishUserRegisteredPort publishUserRegisteredPort, UpdateUserPort updateUserPort, RevokeAllRefreshTokensPort revokeAllRefreshTokensPort, TagGenerator tagGenerator, Clock clock) {
         this.oAuthConnectionPort = oAuthConnectionPort;
         this.loadUserPort = loadUserPort;
         this.createUserPort = createUserPort;
         this.publishUserRegisteredPort = publishUserRegisteredPort;
+        this.updateUserPort = updateUserPort;
+        this.revokeAllRefreshTokensPort = revokeAllRefreshTokensPort;
         this.tagGenerator = tagGenerator;
         this.clock = clock;
     }
@@ -41,13 +47,26 @@ class OAuthLogInService implements OAuthLogInUseCase {
         if (connected.isPresent()) {
             return connected.get();
         }
-        User user = loadUserPort.loadByEmail(command.email()).orElseGet(() -> {
-            User created = createUserPort.create(User.fromOAuth(command.name(), command.email(),
-                    tagGenerator.generate(command.name()), OffsetDateTime.now(clock)));
-            publishUserRegisteredPort.publish(created.getId());
-            return created;
-        });
+        User user = loadUserPort.loadByEmail(command.email())
+                .map(this::claimExisting)
+                .orElseGet(() -> createFromOAuth(command));
         oAuthConnectionPort.create(OAuthConnection.link(user.getId(), command.provider(), command.providerUserId()));
         return user.getId();
+    }
+
+    private User claimExisting(User user) {
+        if (user.hasPassword()) {
+            user.removePassword();
+            updateUserPort.update(user);
+            revokeAllRefreshTokensPort.revokeAllFor(user.getId(), OffsetDateTime.now(clock));
+        }
+        return user;
+    }
+
+    private User createFromOAuth(OAuthLogInCommand command) {
+        User created = createUserPort.create(User.fromOAuth(command.name(), command.email(),
+                tagGenerator.generate(command.name()), OffsetDateTime.now(clock)));
+        publishUserRegisteredPort.publish(created.getId());
+        return created;
     }
 }
