@@ -22,6 +22,7 @@ import com.astra.user.application.port.out.LoadUserPort;
 import com.astra.user.application.port.out.OAuthConnectionPort;
 import com.astra.user.application.port.out.PasswordHasherPort;
 import com.astra.user.application.port.out.PublishUserRegisteredPort;
+import com.astra.user.application.port.out.RevokeAllRefreshTokensPort;
 import com.astra.user.application.port.out.UpdateUserPort;
 import com.astra.user.domain.Role;
 import com.astra.user.domain.User;
@@ -124,17 +125,21 @@ class UserServicesTest {
 
     @Test
     void trocarSenhaConfereAAtualAntesDeCifrarANova() {
-        ChangePasswordService service = new ChangePasswordService(loadUserPort, updateUserPort, hasher, breach);
+        RevokeAllRefreshTokensPort revoke = mock(RevokeAllRefreshTokensPort.class);
+        ChangePasswordService service = new ChangePasswordService(loadUserPort, updateUserPort, hasher, breach, revoke,
+                CLOCK);
         User user = stored("hash");
 
         assertThatThrownBy(() -> service.change(new ChangePasswordCommand(user.getId(), "errada", PASSWORD)))
                 .hasMessage("Senha atual incorreta");
         verify(hasher, never()).hash(any());
+        verify(revoke, never()).revokeAllFor(any(), any());
 
         when(hasher.matches("certa", "hash")).thenReturn(true);
         when(hasher.hash(PASSWORD)).thenReturn("nova");
         service.change(new ChangePasswordCommand(user.getId(), "certa", PASSWORD));
         assertThat(user.getPasswordHash()).isEqualTo("nova");
         verify(updateUserPort).update(user);
+        verify(revoke).revokeAllFor(user.getId(), OffsetDateTime.now(CLOCK));
     }
 }

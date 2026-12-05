@@ -60,6 +60,15 @@ class SessionServicesTest {
     }
 
     @Test
+    void tokenRevogadoDePropositoNaoDerrubaAsOutrasSessoes() {
+        stored(NOW.minusMinutes(1), false, NOW.plusDays(1));
+
+        assertThatThrownBy(() -> rotateService.rotate("raw")).hasMessage("Refresh token inválido");
+        verify(revokeAllPort, never()).revokeAllFor(any(), any());
+        verify(updatePort, never()).update(any());
+    }
+
+    @Test
     void concorrenteNaoGravaNemDerruba() {
         stored(NOW.minusSeconds(2), true, NOW.plusDays(1));
 

@@ -50,11 +50,11 @@ class SessionDomainTest {
     }
 
     @Test
-    void tokenRevogadoNoLogoutNaoTemTolerancia() {
+    void tokenRevogadoNoLogoutNaoRenovaNemContaComoReuso() {
         RefreshToken token = fresh();
         token.revoke(NOW);
 
-        assertThat(token.rotate(NOW.plusSeconds(1))).isEqualTo(Rotation.REUSED);
+        assertThat(token.rotate(NOW.plusSeconds(1))).isEqualTo(Rotation.REVOKED);
     }
 
     @Test

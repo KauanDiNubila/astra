@@ -18,6 +18,7 @@ public class RefreshToken {
     public enum Rotation {
         ROTATED,
         CONCURRENT,
+        REVOKED,
         REUSED,
         EXPIRED
     }
@@ -59,7 +60,10 @@ public class RefreshToken {
 
     public Rotation rotate(OffsetDateTime now) {
         if (revokedAt != null) {
-            return rotated && revokedAt.isAfter(now.minus(ROTATION_LEEWAY)) ? Rotation.CONCURRENT : Rotation.REUSED;
+            if (!rotated) {
+                return Rotation.REVOKED;
+            }
+            return revokedAt.isAfter(now.minus(ROTATION_LEEWAY)) ? Rotation.CONCURRENT : Rotation.REUSED;
         }
         if (!expiresAt.isAfter(now)) {
             return Rotation.EXPIRED;

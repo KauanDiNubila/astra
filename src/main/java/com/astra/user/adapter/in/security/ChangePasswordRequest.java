@@ -1,4 +1,4 @@
-package com.astra.user.adapter.in.web;
+package com.astra.user.adapter.in.security;
 
 import com.astra.user.application.port.in.ChangePasswordCommand;
 import jakarta.validation.constraints.NotBlank;

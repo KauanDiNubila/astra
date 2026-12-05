@@ -38,6 +38,7 @@ class RotateRefreshTokenService implements RotateRefreshTokenUseCase {
             case ROTATED -> updateRefreshTokenPort.update(token);
             case CONCURRENT -> {
             }
+            case REVOKED -> throw new UnauthorizedException("Refresh token inválido");
             case REUSED -> {
                 revokeAllRefreshTokensPort.revokeAllFor(token.getUserId(), now);
                 throw new UnauthorizedException("Refresh token inválido");
