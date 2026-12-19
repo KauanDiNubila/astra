@@ -52,7 +52,7 @@ class PrivacyIntegrationTest {
 
     private UUID register(boolean acceptTerms) throws Exception {
         String email = "privacy-" + UUID.randomUUID() + "@astra.local";
-        String body = mockMvc.perform(post("/auth/register")
+        String body = mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Priv\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD
                                 + "\",\"acceptTerms\":" + acceptTerms + "}"))

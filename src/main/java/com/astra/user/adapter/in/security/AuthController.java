@@ -8,7 +8,6 @@ import com.astra.user.application.port.in.GetUserQuery;
 import com.astra.user.application.port.in.IssueRefreshTokenUseCase;
 import com.astra.user.application.port.in.LogInUseCase;
 import com.astra.user.application.port.in.RedeemDesktopLoginCodeUseCase;
-import com.astra.user.application.port.in.RegisterUserUseCase;
 import com.astra.user.application.port.in.RequestPasswordResetUseCase;
 import com.astra.user.application.port.in.ResetPasswordUseCase;
 import com.astra.user.application.port.in.RevokeRefreshTokenUseCase;
@@ -37,7 +36,6 @@ class AuthController {
 
     private static final Set<String> DESKTOP_PROVIDERS = Set.of("google", "github");
 
-    private final RegisterUserUseCase registerUserUseCase;
     private final LogInUseCase logInUseCase;
     private final GetUserQuery getUserQuery;
     private final GetAuthInfoQuery getAuthInfoQuery;
@@ -50,14 +48,13 @@ class AuthController {
     private final JwtService jwtService;
     private final RefreshTokenCookie refreshTokenCookie;
 
-    AuthController(RegisterUserUseCase registerUserUseCase, LogInUseCase logInUseCase, GetUserQuery getUserQuery,
+    AuthController(LogInUseCase logInUseCase, GetUserQuery getUserQuery,
                    GetAuthInfoQuery getAuthInfoQuery, IssueRefreshTokenUseCase issueRefreshTokenUseCase,
                    RotateRefreshTokenUseCase rotateRefreshTokenUseCase,
                    RevokeRefreshTokenUseCase revokeRefreshTokenUseCase,
                    RedeemDesktopLoginCodeUseCase redeemDesktopLoginCodeUseCase,
                    RequestPasswordResetUseCase requestPasswordResetUseCase, ResetPasswordUseCase resetPasswordUseCase,
                    JwtService jwtService, RefreshTokenCookie refreshTokenCookie) {
-        this.registerUserUseCase = registerUserUseCase;
         this.logInUseCase = logInUseCase;
         this.getUserQuery = getUserQuery;
         this.getAuthInfoQuery = getAuthInfoQuery;
@@ -69,12 +66,6 @@ class AuthController {
         this.resetPasswordUseCase = resetPasswordUseCase;
         this.jwtService = jwtService;
         this.refreshTokenCookie = refreshTokenCookie;
-    }
-
-    @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    UserResponse register(@Valid @RequestBody RegisterRequest request) {
-        return registerUserUseCase.register(request.toCommand());
     }
 
     @PostMapping("/login")

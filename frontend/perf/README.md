@@ -6,6 +6,7 @@ Scripts para medir o tempo de navegação entre páginas e conferir as regras do
 
 - Backend local rodando em `http://localhost:8080` (`./mvnw spring-boot:run`, com o Docker Desktop aberto).
 - Um Chromium para o Playwright: aponte `CHROME_PATH` para o executável (por exemplo o `chrome-headless-shell.exe` instalado pelo Playwright) ou instale com `npx playwright-core install chromium-headless-shell`.
+- O Postgres do `compose.yaml` no ar: os scripts criam os usuários com `docker compose exec postgres psql`, já que o cadastro por e-mail e senha não existe mais.
 - O backend limita a 5 logins por minuto por IP; cada script faz poucos logins, mas espere um minuto entre execuções seguidas.
 
 ## Comparar duas versões (antes e depois)

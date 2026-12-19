@@ -76,10 +76,7 @@ export function LoginPage() {
           {loading ? "Entrando..." : "Entrar"}
         </Button>
         <p className="text-center text-sm text-muted-foreground">
-          Não tem conta?{" "}
-          <Link to="/register" className="underline underline-offset-4">
-            Cadastre-se
-          </Link>
+          Novo por aqui? Crie sua conta com Google ou GitHub, logo abaixo.
         </p>
       </form>
       <div className="my-4 flex items-center gap-3">

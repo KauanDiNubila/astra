@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react"
 import { pageLoaders } from "@/lib/routeWarmup"
-import { Outlet, Route, Routes } from "react-router-dom"
+import { Navigate, Outlet, Route, Routes } from "react-router-dom"
 import { AppLoading } from "@/components/AppLoading"
 import { DesktopTitleBar } from "@/components/DesktopTitleBar"
 import { OverlayScrollbar } from "@/components/OverlayScrollbar"
@@ -8,7 +8,6 @@ import { ScrollToTop } from "@/components/ScrollToTop"
 import { Toaster } from "@/components/ui/sonner"
 import { LegalProvider } from "@/context/LegalContext"
 import { LoginPage } from "@/pages/LoginPage"
-import { RegisterPage } from "@/pages/RegisterPage"
 
 const AdminRoute = lazy(() => import("@/components/AdminRoute").then((m) => ({ default: m.AdminRoute })))
 const ProtectedLayout = lazy(() =>
@@ -56,7 +55,7 @@ function App() {
             }
           >
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/register" element={<Navigate to="/login" replace />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>

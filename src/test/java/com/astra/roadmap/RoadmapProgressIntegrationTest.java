@@ -32,7 +32,7 @@ class RoadmapProgressIntegrationTest {
 
     private String newUserToken() throws Exception {
         String email = "roadmap-" + UUID.randomUUID() + "@astra.local";
-        mockMvc.perform(post("/auth/register")
+        mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Mapper\",\"email\":\"" + email + "\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))
                 .andExpect(status().isCreated());

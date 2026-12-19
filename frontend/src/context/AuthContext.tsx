@@ -9,7 +9,6 @@ type AuthContextValue = {
   loading: boolean
   avatarVersion: number
   login: (email: string, password: string) => Promise<void>
-  register: (name: string, email: string, password: string, acceptTerms: boolean) => Promise<void>
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
   acceptTerms: () => Promise<void>
@@ -44,11 +43,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.data.user)
   }
 
-  async function register(name: string, email: string, password: string, acceptTerms: boolean) {
-    await api.post("/auth/register", { name, email, password, acceptTerms })
-    await login(email, password)
-  }
-
   async function logout() {
     try {
       await api.post("/auth/logout")
@@ -79,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, avatarVersion, login, register, logout, refreshUser, acceptTerms, deleteAccount }}>
+    <AuthContext.Provider value={{ user, loading, avatarVersion, login, logout, refreshUser, acceptTerms, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   )

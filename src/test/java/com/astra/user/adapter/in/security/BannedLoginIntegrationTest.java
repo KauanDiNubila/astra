@@ -48,7 +48,7 @@ class BannedLoginIntegrationTest {
 
     private String register() throws Exception {
         String email = "banned-" + UUID.randomUUID() + "@astra.local";
-        mockMvc.perform(post("/auth/register")
+        mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Banido\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(status().isCreated());

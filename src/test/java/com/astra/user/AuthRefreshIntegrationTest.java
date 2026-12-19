@@ -30,7 +30,7 @@ class AuthRefreshIntegrationTest {
 
     private MvcResult registerAndLogin() throws Exception {
         String email = "refresh-" + UUID.randomUUID() + "@astra.local";
-        mockMvc.perform(post("/auth/register")
+        mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Refresh\",\"email\":\"" + email + "\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))
                 .andExpect(status().isCreated());

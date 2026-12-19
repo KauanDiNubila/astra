@@ -16,7 +16,6 @@ import com.astra.shared.crypto.JwtService;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
-import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.Test;
@@ -58,7 +57,7 @@ class UserAccountIntegrationTest {
 
     private Account register(String name) throws Exception {
         String email = "account-" + UUID.randomUUID() + "@astra.local";
-        String body = mockMvc.perform(post("/auth/register")
+        String body = mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD
                                 + "\"}"))
@@ -98,37 +97,12 @@ class UserAccountIntegrationTest {
     }
 
     @Test
-    void cadastroDevolveUsuarioComTagECampos() throws Exception {
-        String email = "novo-" + UUID.randomUUID() + "@astra.local";
-
+    void naoExisteCadastroPorEmailESenha() throws Exception {
         mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Nova\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("Nova"))
-                .andExpect(jsonPath("$.email").value(email))
-                .andExpect(jsonPath("$.role").value("USER"))
-                .andExpect(jsonPath("$.tag").value(org.hamcrest.Matchers.matchesPattern("\\d{4}")))
-                .andExpect(jsonPath("$.hasPassword").value(true))
-                .andExpect(jsonPath("$.termsAccepted").value(false))
-                .andExpect(jsonPath("$.bio").doesNotExist());
-
-        mockMvc.perform(post("/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Outra\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
-                .andExpect(status().isConflict());
-    }
-
-    @Test
-    void cadastroValidaNomeEmailESenha() throws Exception {
-        for (String body : List.of(
-                "{\"name\":\"Com#\",\"email\":\"a@astra.local\",\"password\":\"" + PASSWORD + "\"}",
-                "{\"name\":\" \",\"email\":\"a@astra.local\",\"password\":\"" + PASSWORD + "\"}",
-                "{\"name\":\"Ok\",\"email\":\"nao-email\",\"password\":\"" + PASSWORD + "\"}",
-                "{\"name\":\"Ok\",\"email\":\"a@astra.local\",\"password\":\"curta\"}")) {
-            mockMvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
-                    .andExpect(status().isBadRequest());
-        }
+                        .content("{\"name\":\"Nova\",\"email\":\"nova@astra.local\",\"password\":\"" + PASSWORD
+                                + "\"}"))
+                .andExpect(status().isNotFound());
     }
 
     @Test

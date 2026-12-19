@@ -66,7 +66,7 @@ class PasswordResetIntegrationTest {
     @Test
     void resetLinkChangesPasswordOnceAndEndsOldSessions() throws Exception {
         String email = "reset-" + UUID.randomUUID() + "@astra.local";
-        postJson("/auth/register", "{\"name\":\"Ana\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}")
+        postJson("/auth/test-support/register", "{\"name\":\"Ana\",\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}")
                 .andExpect(status().isCreated());
         Cookie oldSession = login(email, PASSWORD).andExpect(status().isOk())
                 .andReturn().getResponse().getCookie("astra_refresh_token");

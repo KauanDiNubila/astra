@@ -19,6 +19,7 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido e o que isso 
 | [0013](0013-agregados-e-concorrencia.md) | Agregados e concorrência | Aceito |
 | [0014](0014-fluxo-de-trabalho-da-migracao.md) | Fluxo de trabalho no Git durante a migração | Aceito |
 | [0015](0015-sem-atalho-de-porta-de-entrada.md) | Todo módulo tem porta de entrada; cadastro só dispensa o mapeamento | Aceito |
+| [0016](0016-conta-nova-so-por-login-social.md) | Conta nova só por login social | Aceito |
 
 ## Modelo
 

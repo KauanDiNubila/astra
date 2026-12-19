@@ -9,12 +9,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.astra.shared.exception.ConflictException;
 import com.astra.shared.exception.UnauthorizedException;
 import com.astra.user.application.port.in.ChangePasswordCommand;
 import com.astra.user.application.port.in.LogInCommand;
 import com.astra.user.application.port.in.OAuthLogInCommand;
-import com.astra.user.application.port.in.RegisterUserCommand;
 import com.astra.user.application.port.out.CheckPasswordBreachPort;
 import com.astra.user.application.port.out.CreateUserPort;
 import com.astra.user.application.port.out.HandlePort;
@@ -54,40 +52,6 @@ class UserServicesTest {
         when(loadUserPort.load(user.getId())).thenReturn(Optional.of(user));
         when(loadUserPort.loadByEmail(user.getEmail())).thenReturn(Optional.of(user));
         return user;
-    }
-
-    @Test
-    void cadastroComSenhaVazadaOuEmailRepetidoNaoGrava() {
-        RegisterUserService service = new RegisterUserService(breach, loadUserPort, createUserPort, hasher, publisher,
-                tags, CLOCK);
-        when(breach.isBreached(PASSWORD)).thenReturn(true);
-        assertThatThrownBy(() -> service.register(new RegisterUserCommand("Ana", "x@astra.local", PASSWORD, false)))
-                .isInstanceOf(ConflictException.class);
-
-        stored("hash");
-        when(breach.isBreached(PASSWORD)).thenReturn(false);
-        assertThatThrownBy(() -> service.register(new RegisterUserCommand("Ana", "ana@astra.local", PASSWORD, true)))
-                .hasMessage("Email already registered");
-        verify(createUserPort, never()).create(any());
-        verify(publisher, never()).publish(any());
-    }
-
-    @Test
-    void cadastroGravaComSenhaCifradaTermosEAvisaQueNasceu() {
-        when(hasher.hash(PASSWORD)).thenReturn("cifrada");
-        UUID id = UUID.randomUUID();
-        when(createUserPort.create(any())).thenAnswer(invocation -> {
-            User u = invocation.getArgument(0);
-            return User.withId(id, u.getName(), u.getEmail(), u.getPasswordHash(), null, u.getRole(), null,
-                    u.getTag(), u.getTermsAcceptedAt(), u.getTermsVersion(), OffsetDateTime.now(CLOCK));
-        });
-
-        var response = new RegisterUserService(breach, loadUserPort, createUserPort, hasher, publisher, tags, CLOCK)
-                .register(new RegisterUserCommand("Ana", "nova@astra.local", PASSWORD, true));
-
-        assertThat(response.termsAccepted()).isTrue();
-        assertThat(response.hasPassword()).isTrue();
-        verify(publisher).publish(id);
     }
 
     @Test
