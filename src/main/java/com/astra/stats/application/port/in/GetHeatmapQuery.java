@@ -7,4 +7,6 @@ import java.util.UUID;
 public interface GetHeatmapQuery {
 
     List<DayMinutes> heatmap(UUID userId);
+
+    List<DayMinutes> history(UUID userId);
 }

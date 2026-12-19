@@ -19,7 +19,8 @@
     "test:prefetch": "node perf/prefetch-sessions.mjs",
     "test:warmup": "node perf/route-warmup.mjs",
     "test:rankingload": "node perf/ranking-loading.mjs",
-    "test:ghseries": "node perf/github-series.mjs"
+    "test:ghseries": "node perf/github-series.mjs",
+    "test:heatmap": "node perf/heatmap-range.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

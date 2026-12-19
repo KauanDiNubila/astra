@@ -2,7 +2,9 @@ import { memo, useEffect, useMemo, useRef, useState } from "react"
 import type { MouseEvent } from "react"
 import type { DailyMinutes, GitHubDailyPoint } from "@/lib/types"
 import { formatMinutes } from "@/lib/format"
-import { dayKey } from "@/lib/studyStats"
+import type { HeatmapRange } from "@/lib/heatmapRange"
+import { buildWeeks } from "@/lib/heatmapWeeks"
+import type { Cell } from "@/lib/heatmapWeeks"
 import { cn } from "@/lib/utils"
 
 const LEVELS = [
@@ -30,55 +32,27 @@ function formatDayLabel(key: string): string {
   })
 }
 
-function monthLabel(date: Date) {
-  const label = date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")
-  return label.charAt(0).toUpperCase() + label.slice(1)
-}
-
-type Cell = { key: string; minutes: number; githubActivity: number; future: boolean }
+const FULL_YEAR_WEEKS = 53
+const MIN_GRID_WIDTH = 640
+const WAVE_MS = 320
 
 type Hover = { cell: Cell; left: number; top: number }
 
-function buildWeeks(data: DailyMinutes[], githubData: GitHubDailyPoint[] | undefined) {
-  const byDay = new Map(data.map((d) => [d.day, d.minutes]))
-  const githubByDay = new Map((githubData ?? []).map((d) => [d.date, d.contributionCount]))
-  const today = new Date()
-  const todayKey = dayKey(today)
-  const cursor = new Date(today)
-  cursor.setDate(cursor.getDate() - 7 * 52 - today.getDay())
-
-  const weeks: Cell[][] = []
-  const months: { index: number; label: string }[] = []
-  while (cursor <= today) {
-    const week: Cell[] = []
-    for (let i = 0; i < 7; i++) {
-      const key = dayKey(cursor)
-      if (cursor.getDate() === 1) {
-        const last = months[months.length - 1]
-        if (!last || weeks.length - last.index >= 3) months.push({ index: weeks.length, label: monthLabel(cursor) })
-      }
-      week.push({ key, minutes: byDay.get(key) ?? 0, githubActivity: githubByDay.get(key) ?? 0, future: key > todayKey })
-      cursor.setDate(cursor.getDate() + 1)
-    }
-    weeks.push(week)
-  }
-  return { weeks, months }
-}
-
-const HeatmapGrid = memo(function HeatmapGrid({ weeks }: { weeks: Cell[][] }) {
+const HeatmapGrid = memo(function HeatmapGrid({ weeks, intro }: { weeks: Cell[][]; intro: boolean }) {
+  const waveStep = WAVE_MS / weeks.length
   return (
     <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
       {weeks.map((week, index) => (
         <div key={index} className="flex flex-col gap-[3px]">
           {week.map((cell, row) =>
-            cell.future ? (
+            cell.hidden ? (
               <div key={cell.key} className="aspect-square w-full" />
             ) : (
               <div
                 key={cell.key}
                 data-week={index}
                 data-row={row}
-                style={{ animationDelay: `${450 + index * 9}ms`, animationFillMode: "backwards" }}
+                style={{ animationDelay: `${intro ? 450 + index * 9 : index * waveStep}ms`, animationFillMode: "backwards" }}
                 className={cn(
                   "aspect-square w-full rounded-full animate-in fade-in duration-500 ease-out motion-reduce:animate-none",
                   levelClass(cell.minutes),
@@ -92,19 +66,38 @@ const HeatmapGrid = memo(function HeatmapGrid({ weeks }: { weeks: Cell[][] }) {
   )
 })
 
-export function Heatmap({ data, githubData }: { data: DailyMinutes[]; githubData?: GitHubDailyPoint[] }) {
+export function Heatmap({
+  data,
+  githubData,
+  range,
+}: {
+  data: DailyMinutes[]
+  githubData?: GitHubDailyPoint[]
+  range: HeatmapRange
+}) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<Hover | null>(null)
   const [visible, setVisible] = useState(false)
+  const [previousRange, setPreviousRange] = useState(range)
+  const [intro, setIntro] = useState(true)
+  if (previousRange !== range) {
+    setPreviousRange(range)
+    setIntro(false)
+    setVisible(false)
+  }
+
+  const { weeks, months } = useMemo(() => buildWeeks(data, githubData, range), [data, githubData, range])
+  const lastVisibleWeek = weeks.findLastIndex((week) => week.some((cell) => !cell.hidden))
+  const weekCount = weeks.length
 
   useEffect(() => {
     const el = scrollRef.current
-    if (el) el.scrollLeft = el.scrollWidth
-  }, [])
+    if (el) el.scrollLeft = Math.max(0, ((lastVisibleWeek + 1) / weekCount) * el.scrollWidth - el.clientWidth)
+  }, [lastVisibleWeek, weekCount])
 
-  const { weeks, months } = useMemo(() => buildWeeks(data, githubData), [data, githubData])
   const activeDays = useMemo(() => weeks.flat().filter((c) => c.minutes > 0).length, [weeks])
+  const widthRatio = Math.min(1, weekCount / FULL_YEAR_WEEKS)
   const columns = { gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }
 
   function handleMove(event: MouseEvent<HTMLDivElement>) {
@@ -129,7 +122,13 @@ export function Heatmap({ data, githubData }: { data: DailyMinutes[]; githubData
     <div className="flex flex-col gap-3">
       <div ref={wrapperRef} className="relative">
         <div ref={scrollRef} className="overflow-x-auto" onMouseMove={handleMove} onMouseLeave={() => setVisible(false)}>
-          <div className="flex min-w-[640px] flex-col gap-1.5 p-0.5">
+          <div
+            className="flex flex-col gap-1.5 p-0.5"
+            style={{
+              width: `${widthRatio * 100}%`,
+              minWidth: `${widthRatio * MIN_GRID_WIDTH}px`,
+            }}
+          >
             <div className="grid text-[10px] text-muted-foreground" style={columns}>
               {months.map((m) => (
                 <span key={m.index} style={{ gridColumnStart: m.index + 1, gridRowStart: 1 }} className="col-span-3 whitespace-nowrap">
@@ -137,7 +136,7 @@ export function Heatmap({ data, githubData }: { data: DailyMinutes[]; githubData
                 </span>
               ))}
             </div>
-            <HeatmapGrid weeks={weeks} />
+            <HeatmapGrid key={`${range.firstKey}|${range.lastKey}`} weeks={weeks} intro={intro} />
           </div>
         </div>
         {hover && (
@@ -169,7 +168,7 @@ export function Heatmap({ data, githubData }: { data: DailyMinutes[]; githubData
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>
-          <span className="font-medium text-foreground tabular-nums">{activeDays}</span> dias com estudo no último ano
+          <span className="font-medium text-foreground tabular-nums">{activeDays}</span> dias com estudo {range.countLabel}
         </span>
         <span className="flex items-center gap-1.5">
           Menos

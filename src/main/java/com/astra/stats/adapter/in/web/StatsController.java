@@ -38,6 +38,11 @@ class StatsController {
         return getHeatmapQuery.heatmap(currentUserProvider.currentUserId());
     }
 
+    @GetMapping("/heatmap/history")
+    List<DayMinutes> heatmapHistory() {
+        return getHeatmapQuery.history(currentUserProvider.currentUserId());
+    }
+
     @GetMapping("/dashboard/by-category")
     List<CategoryMinutes> categoryBreakdown(@RequestParam(defaultValue = "30") int days) {
         return getCategoryBreakdownQuery.breakdown(currentUserProvider.currentUserId(), days);

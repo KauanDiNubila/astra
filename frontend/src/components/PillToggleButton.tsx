@@ -28,7 +28,7 @@ export function PillToggleButton({ active, layoutId, onClick, className, childre
         onClick={onClick}
         className={cn(
           "relative z-10",
-          active && "text-primary-foreground hover:bg-transparent hover:text-primary-foreground",
+          active && "text-primary-foreground hover:bg-transparent hover:text-primary-foreground dark:hover:bg-transparent",
           className,
         )}
       >

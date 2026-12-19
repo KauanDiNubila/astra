@@ -160,6 +160,20 @@ class DashboardStatsIntegrationTest {
     }
 
     @Test
+    void historicoDoHeatmapTrazTodosOsDiasInclusiveOsMaisAntigos() throws Exception {
+        String token = newUserToken();
+        String reading = category(token, "Leitura");
+        session(token, reading, 0, 30);
+        session(token, reading, 400, 99);
+        String longAgo = LocalDate.now(ZONE).minusDays(400).toString();
+
+        mockMvc.perform(get("/heatmap/history").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[?(@.day == '" + longAgo + "')].minutes").value(99));
+    }
+
+    @Test
     void porCategoriaRespeitaAJanelaDeDias() throws Exception {
         String token = newUserToken();
         String reading = category(token, "Leitura");
@@ -220,6 +234,7 @@ class DashboardStatsIntegrationTest {
     void semTokenRetorna401() throws Exception {
         mockMvc.perform(get("/dashboard")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/heatmap")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/heatmap/history")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/ranking")).andExpect(status().isUnauthorized());
     }
 }

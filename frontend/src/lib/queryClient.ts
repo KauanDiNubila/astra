@@ -53,7 +53,7 @@ export const dashboardQuery = queryOptions({
 
 export const heatmapQuery = queryOptions({
   queryKey: queryKeys.heatmap,
-  queryFn: fetchJson<DailyMinutes[]>("/heatmap"),
+  queryFn: fetchJson<DailyMinutes[]>("/heatmap/history"),
 })
 
 export const byCategoryQuery = (days: number) =>

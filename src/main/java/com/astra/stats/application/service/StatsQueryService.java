@@ -61,6 +61,11 @@ class StatsQueryService implements GetDashboardQuery, GetHeatmapQuery, GetCatego
     }
 
     @Override
+    public List<DayMinutes> history(UUID userId) {
+        return loadFocusedMinutesPort.dailySince(userId, StatsCalendar.startOf(LocalDate.EPOCH));
+    }
+
+    @Override
     public List<CategoryMinutes> breakdown(UUID userId, int days) {
         return loadFocusedMinutesPort.byCategorySince(
                 userId, StatsCalendar.startOf(StatsCalendar.today().minusDays(days - 1L)));
