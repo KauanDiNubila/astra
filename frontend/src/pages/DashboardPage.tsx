@@ -12,11 +12,10 @@ import {
 } from "@/lib/queryClient"
 import { useAuth } from "@/context/AuthContext"
 import { useGitHub } from "@/context/GitHubContext"
+import { useStoredChoice } from "@/hooks/useStoredChoice"
 import { usePomodoro } from "@/context/PomodoroContext"
 import { formatMinutes } from "@/lib/format"
-import { heatmapRange, heatmapYears } from "@/lib/heatmapRange"
-import { loadHeatmapPeriod, saveHeatmapPeriod } from "@/lib/heatmapPeriodPreference"
-import type { HeatmapPeriod } from "@/lib/heatmapRange"
+import { HEATMAP_PERIODS, heatmapRange, heatmapYears } from "@/lib/heatmapRange"
 import { dayKey } from "@/lib/studyStats"
 import { enterAt } from "@/lib/utils"
 import { StatGridSkeleton } from "@/components/StatGridSkeleton"
@@ -50,9 +49,6 @@ const categoryPeriods = [
   { key: 90, label: "90 dias" },
 ] as const
 
-type TrendPeriodDays = (typeof trendPeriods)[number]["key"]
-type CategoryPeriodDays = (typeof categoryPeriods)[number]["key"]
-
 function lastNDays(n: number): string[] {
   const days: string[] = []
   const today = new Date()
@@ -66,12 +62,12 @@ function lastNDays(n: number): string[] {
 
 export function DashboardPage() {
   const reducedMotion = useReducedMotion()
+  const { user } = useAuth()
   const { categories } = usePomodoro()
   const { status: githubStatus } = useGitHub()
-  const [trendPeriod, setTrendPeriod] = useState<TrendPeriodDays>(30)
-  const [categoryPeriod, setCategoryPeriod] = useState<CategoryPeriodDays>(30)
-  const { user } = useAuth()
-  const [heatmapPeriod, setHeatmapPeriod] = useState<HeatmapPeriod>(() => loadHeatmapPeriod(user?.id))
+  const [trendPeriod, setTrendPeriod] = useStoredChoice("trend-period", user?.id, trendPeriods.map((p) => p.key), 30)
+  const [categoryPeriod, setCategoryPeriod] = useStoredChoice("category-period", user?.id, categoryPeriods.map((p) => p.key), 30)
+  const [heatmapPeriod, setHeatmapPeriod] = useStoredChoice("heatmap-period", user?.id, HEATMAP_PERIODS, "12m")
   const [heatmapYear, setHeatmapYear] = useState(() => new Date().getFullYear())
   const [editGoalsOpen, setEditGoalsOpen] = useState(false)
 
@@ -97,11 +93,6 @@ export function DashboardPage() {
     () => heatmapRange(heatmapPeriod, selectedYear, new Date()),
     [heatmapPeriod, selectedYear],
   )
-
-  function changeHeatmapPeriod(period: HeatmapPeriod) {
-    setHeatmapPeriod(period)
-    saveHeatmapPeriod(user?.id, period)
-  }
 
   const trendData = useMemo(() => {
     const byDay = new Map(heatmap.map((d) => [d.day, d.minutes]))
@@ -159,7 +150,7 @@ export function DashboardPage() {
             <PeriodToggle
               periods={heatmapPeriods}
               value={heatmapPeriod}
-              onChange={changeHeatmapPeriod}
+              onChange={setHeatmapPeriod}
               layoutId="heatmap-period-pill"
             />
           </div>
