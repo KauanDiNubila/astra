@@ -125,7 +125,7 @@ function Nav() {
             <Link to="/login">Entrar</Link>
           </Button>
           <Button asChild size="sm" className="rounded-full px-3.5">
-            <Link to="/register">Criar conta</Link>
+            <Link to="/login">Criar conta</Link>
           </Button>
         </div>
       </div>
@@ -151,7 +151,7 @@ function HeroCopy() {
       <div data-hero-end className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <div data-hero-fade>
           <Button asChild size="lg" className={PRIMARY_CTA}>
-            <Link to="/register">
+            <Link to="/login">
               Criar conta grátis
               <ArrowRight data-icon="inline-end" />
             </Link>
@@ -299,7 +299,7 @@ function Closing() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg" className={PRIMARY_CTA}>
-            <Link to="/register">
+            <Link to="/login">
               Criar conta grátis
               <ArrowRight data-icon="inline-end" />
             </Link>

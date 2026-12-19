@@ -5,8 +5,8 @@ import java.util.UUID;
 
 public record ChangePasswordCommand(UUID userId, String currentPassword, String newPassword) {
 
-    public static final int PASSWORD_MIN_LENGTH = RegisterUserCommand.PASSWORD_MIN_LENGTH;
-    public static final int PASSWORD_MAX_LENGTH = RegisterUserCommand.PASSWORD_MAX_LENGTH;
+    public static final int PASSWORD_MIN_LENGTH = 8;
+    public static final int PASSWORD_MAX_LENGTH = 100;
 
     public ChangePasswordCommand {
         Objects.requireNonNull(userId);

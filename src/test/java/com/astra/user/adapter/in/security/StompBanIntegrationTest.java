@@ -47,7 +47,7 @@ class StompBanIntegrationTest {
     private StompAuthChannelInterceptor interceptor;
 
     private UUID register() throws Exception {
-        String body = mockMvc.perform(post("/auth/register")
+        String body = mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Stomp\",\"email\":\"stomp-" + UUID.randomUUID()
                                 + "@astra.local\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))

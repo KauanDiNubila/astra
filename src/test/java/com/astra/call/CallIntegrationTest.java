@@ -81,7 +81,7 @@ class CallIntegrationTest {
 
     private TestUser newUser() throws Exception {
         String email = "call-" + UUID.randomUUID() + "@astra.local";
-        String registered = mockMvc.perform(post("/auth/register")
+        String registered = mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Caller\",\"email\":\"" + email + "\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))
                 .andExpect(status().isCreated())

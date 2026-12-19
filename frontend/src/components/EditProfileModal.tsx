@@ -285,92 +285,94 @@ export function EditProfileModal({ open, onClose }: Props) {
                   </div>
                 </div>
 
-                <div className="px-6">
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setChangingPassword((v) => {
-                          if (v) {
-                            setPasswordError(null)
-                            setCurrentPassword("")
-                            setNewPassword("")
-                          }
-                          return !v
-                        })
-                      }
-                      aria-expanded={changingPassword}
-                      className="-mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between rounded-lg px-3 py-3 text-left transition-colors hover:bg-muted/50"
-                    >
-                      <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                        <KeyRound size={16} className="text-muted-foreground" />
-                        Senha
-                      </span>
-                      <span className="flex items-center gap-2">
-                        {passwordSuccess && !changingPassword && (
-                          <span className="flex items-center gap-1 text-xs text-green-600 dark:text-green-500">
-                            <Check size={14} />
-                            Alterada
-                          </span>
-                        )}
-                        <ChevronDown
-                          size={16}
-                          className={cn(
-                            "text-muted-foreground transition-transform duration-200",
-                            changingPassword && "rotate-180",
+                {user.hasPassword !== false && (
+                  <div className="px-6">
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setChangingPassword((v) => {
+                            if (v) {
+                              setPasswordError(null)
+                              setCurrentPassword("")
+                              setNewPassword("")
+                            }
+                            return !v
+                          })
+                        }
+                        aria-expanded={changingPassword}
+                        className="-mx-3 flex w-[calc(100%+1.5rem)] items-center justify-between rounded-lg px-3 py-3 text-left transition-colors hover:bg-muted/50"
+                      >
+                        <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                          <KeyRound size={16} className="text-muted-foreground" />
+                          Senha
+                        </span>
+                        <span className="flex items-center gap-2">
+                          {passwordSuccess && !changingPassword && (
+                            <span className="flex items-center gap-1 text-xs text-green-600 dark:text-green-500">
+                              <Check size={14} />
+                              Alterada
+                            </span>
                           )}
-                        />
-                      </span>
-                    </button>
+                          <ChevronDown
+                            size={16}
+                            className={cn(
+                              "text-muted-foreground transition-transform duration-200",
+                              changingPassword && "rotate-180",
+                            )}
+                          />
+                        </span>
+                      </button>
 
-                    <div
-                      className={cn(
-                        "grid ease-out",
-                        changingPassword ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-                        reducedMotion ? "duration-0" : "duration-300",
-                      )}
-                      style={{ transitionProperty: "grid-template-rows" }}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="space-y-3 pb-4 pt-1">
-                          <div className="space-y-1.5">
-                            <Label htmlFor="current-password">Senha atual</Label>
-                            <Input
-                              id="current-password"
-                              type="password"
-                              value={currentPassword}
-                              onChange={(e) => setCurrentPassword(e.target.value)}
-                              autoComplete="current-password"
+                      <div
+                        className={cn(
+                          "grid ease-out",
+                          changingPassword ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                          reducedMotion ? "duration-0" : "duration-300",
+                        )}
+                        style={{ transitionProperty: "grid-template-rows" }}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="space-y-3 pb-4 pt-1">
+                            <div className="space-y-1.5">
+                              <Label htmlFor="current-password">Senha atual</Label>
+                              <Input
+                                id="current-password"
+                                type="password"
+                                value={currentPassword}
+                                onChange={(e) => setCurrentPassword(e.target.value)}
+                                autoComplete="current-password"
+                                tabIndex={changingPassword ? 0 : -1}
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label htmlFor="new-password">Senha nova</Label>
+                              <Input
+                                id="new-password"
+                                type="password"
+                                value={newPassword}
+                                onChange={(e) => setNewPassword(e.target.value)}
+                                minLength={8}
+                                autoComplete="new-password"
+                                tabIndex={changingPassword ? 0 : -1}
+                              />
+                            </div>
+                            {passwordError && <p className="text-sm text-destructive">{passwordError}</p>}
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={passwordSaving || !currentPassword || newPassword.length < 8}
+                              onClick={submitPasswordChange}
                               tabIndex={changingPassword ? 0 : -1}
-                            />
+                            >
+                              {passwordSaving ? "Trocando..." : "Salvar senha nova"}
+                            </Button>
                           </div>
-                          <div className="space-y-1.5">
-                            <Label htmlFor="new-password">Senha nova</Label>
-                            <Input
-                              id="new-password"
-                              type="password"
-                              value={newPassword}
-                              onChange={(e) => setNewPassword(e.target.value)}
-                              minLength={8}
-                              autoComplete="new-password"
-                              tabIndex={changingPassword ? 0 : -1}
-                            />
-                          </div>
-                          {passwordError && <p className="text-sm text-destructive">{passwordError}</p>}
-                          <Button
-                            type="button"
-                            size="sm"
-                            disabled={passwordSaving || !currentPassword || newPassword.length < 8}
-                            onClick={submitPasswordChange}
-                            tabIndex={changingPassword ? 0 : -1}
-                          >
-                            {passwordSaving ? "Trocando..." : "Salvar senha nova"}
-                          </Button>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
 
                 <div className="px-6 pb-2">
                   <div className="border-t border-border/50">

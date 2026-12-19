@@ -33,7 +33,7 @@ class CategoryIntegrationTest {
 
     static String authToken(MockMvc mockMvc) throws Exception {
         String email = "cat-" + UUID.randomUUID() + "@astra.local";
-        mockMvc.perform(post("/auth/register")
+        mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Test\",\"email\":\"" + email + "\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))
                 .andExpect(status().isCreated());

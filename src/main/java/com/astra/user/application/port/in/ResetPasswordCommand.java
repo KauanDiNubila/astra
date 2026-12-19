@@ -4,8 +4,8 @@ import java.util.Objects;
 
 public record ResetPasswordCommand(String token, String newPassword) {
 
-    public static final int PASSWORD_MIN_LENGTH = RegisterUserCommand.PASSWORD_MIN_LENGTH;
-    public static final int PASSWORD_MAX_LENGTH = RegisterUserCommand.PASSWORD_MAX_LENGTH;
+    public static final int PASSWORD_MIN_LENGTH = ChangePasswordCommand.PASSWORD_MIN_LENGTH;
+    public static final int PASSWORD_MAX_LENGTH = ChangePasswordCommand.PASSWORD_MAX_LENGTH;
 
     public ResetPasswordCommand {
         Objects.requireNonNull(token);

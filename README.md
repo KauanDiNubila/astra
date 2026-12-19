@@ -260,7 +260,7 @@ Ajuste fino em `application.properties`: `astra.jwt.expiration-minutes`
 Documentação interativa completa no **Swagger UI** (`/swagger-ui.html`,
 disponível só em dev — desativado em produção). Grupos principais:
 
-- **Auth:** `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /oauth2/authorization/{google|github}` (login sem senha), `GET /auth/desktop/login` + `POST /auth/desktop/exchange` (login social do app desktop)
+- **Auth:** `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /oauth2/authorization/{google|github}` (login sem senha), `GET /auth/desktop/login` + `POST /auth/desktop/exchange` (login social do app desktop)
 - **User:** `GET`/`PUT /me`, `POST /me/avatar`, `GET /users/{id}/avatar`, `POST /me/terms` (aceite dos termos), `DELETE /me` (excluir a própria conta)
 - **Privacidade:** `GET /me/export` (cópia dos dados do usuário em JSON)
 - **Tracking:** `POST`/`GET /sessions`, `POST`/`GET /categories`

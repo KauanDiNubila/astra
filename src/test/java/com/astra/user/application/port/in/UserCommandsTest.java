@@ -12,23 +12,6 @@ class UserCommandsTest {
     private static final String PASSWORD = "Xk9$mQ2vN8pL4wR7";
 
     @Test
-    void cadastroValidaNomeEmailESenha() {
-        assertThat(new RegisterUserCommand("a".repeat(120), "a@astra.local", "p".repeat(8), false).name())
-                .hasSize(120);
-        for (String name : new String[] {null, " ", "a".repeat(121), "Com#"}) {
-            assertThatThrownBy(() -> new RegisterUserCommand(name, "a@astra.local", PASSWORD, false))
-                    .as(String.valueOf(name))
-                    .isInstanceOf(IllegalArgumentException.class);
-        }
-        assertThatThrownBy(() -> new RegisterUserCommand("Ok", "e".repeat(181), PASSWORD, false))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new RegisterUserCommand("Ok", "a@astra.local", "curta", false))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new RegisterUserCommand("Ok", "a@astra.local", "p".repeat(101), false))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
     void perfilESenhaNovaSeguemAsMesmasRegras() {
         assertThat(new UpdateProfileCommand(USER, "Ok", null).bio()).isNull();
         assertThatThrownBy(() -> new UpdateProfileCommand(USER, "Com#", null))

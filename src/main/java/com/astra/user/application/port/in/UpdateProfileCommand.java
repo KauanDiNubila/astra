@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public record UpdateProfileCommand(UUID userId, String name, String bio) {
 
-    public static final int NAME_MAX_LENGTH = RegisterUserCommand.NAME_MAX_LENGTH;
+    public static final int NAME_MAX_LENGTH = 120;
     public static final int BIO_MAX_LENGTH = 80;
 
     public UpdateProfileCommand {

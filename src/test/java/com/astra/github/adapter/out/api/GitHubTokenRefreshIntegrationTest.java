@@ -60,7 +60,7 @@ class GitHubTokenRefreshIntegrationTest {
 
     @Test
     void tokenRenovadoAoVerAtividadeDaSessaoFicaGravado() throws Exception {
-        String registered = mockMvc.perform(post("/auth/register")
+        String registered = mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Refresh\",\"email\":\"gh-refresh-" + UUID.randomUUID()
                                 + "@astra.local\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))

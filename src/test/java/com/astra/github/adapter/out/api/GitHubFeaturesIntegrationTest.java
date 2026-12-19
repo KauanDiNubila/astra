@@ -100,7 +100,7 @@ class GitHubFeaturesIntegrationTest {
     }
 
     private TestUser newUser() throws Exception {
-        String body = mockMvc.perform(post("/auth/register")
+        String body = mockMvc.perform(post("/auth/test-support/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Dev\",\"email\":\"gh-" + UUID.randomUUID()
                                 + "@astra.local\",\"password\":\"Xk9$mQ2vN8pL4wR7\"}"))
