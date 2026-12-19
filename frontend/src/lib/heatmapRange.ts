@@ -1,8 +1,8 @@
 import { dayKey } from "./studyStats.ts"
 
-export type HeatmapPeriod = "30d" | "6m" | "12m" | "year"
+export const HEATMAP_PERIODS = ["30d", "6m", "12m", "year"] as const
 
-export const HEATMAP_PERIODS: readonly HeatmapPeriod[] = ["30d", "6m", "12m", "year"]
+export type HeatmapPeriod = (typeof HEATMAP_PERIODS)[number]
 
 export type HeatmapRange = {
   gridStart: Date
@@ -11,54 +11,57 @@ export type HeatmapRange = {
   visibleLastKey: string
   summary: string
   countLabel: string
-  layout: "columns" | "rows"
 }
 
-const ROLLING_WEEKS = { "12m": 52, "6m": 26 } as const
-const MONTH_DAYS = 30
+function addDays(date: Date, days: number) {
+  const result = new Date(date)
+  result.setDate(result.getDate() + days)
+  return result
+}
+
+const sundayOnOrBefore = (date: Date) => addDays(date, -date.getDay())
+
+const ROLLING = {
+  "30d": {
+    start: (today: Date) => addDays(today, -29),
+    summary: "Últimos 30 dias",
+    countLabel: "nos últimos 30 dias",
+  },
+  "6m": {
+    start: (today: Date) => addDays(sundayOnOrBefore(today), -7 * 26),
+    summary: "Últimos 6 meses",
+    countLabel: "nos últimos 6 meses",
+  },
+  "12m": {
+    start: (today: Date) => addDays(sundayOnOrBefore(today), -7 * 52),
+    summary: "Último ano",
+    countLabel: "no último ano",
+  },
+}
 
 export function heatmapRange(period: HeatmapPeriod, year: number, today: Date): HeatmapRange {
   const todayKey = dayKey(today)
   if (period === "year") {
-    const gridStart = new Date(year, 0, 1)
-    const firstKey = dayKey(gridStart)
-    gridStart.setDate(gridStart.getDate() - gridStart.getDay())
+    const first = new Date(year, 0, 1)
     const lastKey = `${year}-12-31`
     return {
-      gridStart,
-      firstKey,
+      gridStart: sundayOnOrBefore(first),
+      firstKey: dayKey(first),
       lastKey,
       visibleLastKey: lastKey < todayKey ? lastKey : todayKey,
       summary: String(year),
       countLabel: `em ${year}`,
-      layout: "columns",
     }
   }
-  if (period === "30d") {
-    const first = new Date(today)
-    first.setDate(today.getDate() - (MONTH_DAYS - 1))
-    const gridStart = new Date(first)
-    gridStart.setDate(first.getDate() - first.getDay())
-    return {
-      gridStart,
-      firstKey: dayKey(first),
-      lastKey: todayKey,
-      visibleLastKey: todayKey,
-      summary: "Últimos 30 dias",
-      countLabel: "nos últimos 30 dias",
-      layout: "rows",
-    }
-  }
-  const gridStart = new Date(today)
-  gridStart.setDate(today.getDate() - 7 * ROLLING_WEEKS[period] - today.getDay())
+  const { start, summary, countLabel } = ROLLING[period]
+  const first = start(today)
   return {
-    gridStart,
-    firstKey: dayKey(gridStart),
+    gridStart: sundayOnOrBefore(first),
+    firstKey: dayKey(first),
     lastKey: todayKey,
     visibleLastKey: todayKey,
-    summary: period === "12m" ? "Último ano" : "Últimos 6 meses",
-    countLabel: period === "12m" ? "no último ano" : "nos últimos 6 meses",
-    layout: "columns",
+    summary,
+    countLabel,
   }
 }
 

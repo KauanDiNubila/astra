@@ -10,12 +10,12 @@ import {
   heatmapQuery,
   invalidateGoals,
 } from "@/lib/queryClient"
-import { useAuth } from "@/context/AuthContext"
 import { useGitHub } from "@/context/GitHubContext"
 import { useStoredChoice } from "@/hooks/useStoredChoice"
 import { usePomodoro } from "@/context/PomodoroContext"
 import { formatMinutes } from "@/lib/format"
 import { HEATMAP_PERIODS, heatmapRange, heatmapYears } from "@/lib/heatmapRange"
+import type { HeatmapPeriod } from "@/lib/heatmapRange"
 import { dayKey } from "@/lib/studyStats"
 import { enterAt } from "@/lib/utils"
 import { StatGridSkeleton } from "@/components/StatGridSkeleton"
@@ -35,12 +35,14 @@ const trendPeriods = [
   { key: 90, label: "90 dias" },
 ] as const
 
-const heatmapPeriods = [
-  { key: "30d", label: "Mês" },
-  { key: "6m", label: "6 meses" },
-  { key: "12m", label: "12 meses" },
-  { key: "year", label: "Ano" },
-] as const
+const heatmapPeriodLabels: Record<HeatmapPeriod, string> = {
+  "30d": "Mês",
+  "6m": "6 meses",
+  "12m": "12 meses",
+  year: "Ano",
+}
+
+const heatmapPeriods = HEATMAP_PERIODS.map((key) => ({ key, label: heatmapPeriodLabels[key] }))
 
 const categoryPeriods = [
   { key: 1, label: "Hoje" },
@@ -62,12 +64,11 @@ function lastNDays(n: number): string[] {
 
 export function DashboardPage() {
   const reducedMotion = useReducedMotion()
-  const { user } = useAuth()
   const { categories } = usePomodoro()
   const { status: githubStatus } = useGitHub()
-  const [trendPeriod, setTrendPeriod] = useStoredChoice("trend-period", user?.id, trendPeriods.map((p) => p.key), 30)
-  const [categoryPeriod, setCategoryPeriod] = useStoredChoice("category-period", user?.id, categoryPeriods.map((p) => p.key), 30)
-  const [heatmapPeriod, setHeatmapPeriod] = useStoredChoice("heatmap-period", user?.id, HEATMAP_PERIODS, "12m")
+  const [trendPeriod, setTrendPeriod] = useStoredChoice("trend-period", trendPeriods.map((p) => p.key), 30)
+  const [categoryPeriod, setCategoryPeriod] = useStoredChoice("category-period", categoryPeriods.map((p) => p.key), 30)
+  const [heatmapPeriod, setHeatmapPeriod] = useStoredChoice("heatmap-period", HEATMAP_PERIODS, "12m")
   const [heatmapYear, setHeatmapYear] = useState(() => new Date().getFullYear())
   const [editGoalsOpen, setEditGoalsOpen] = useState(false)
 

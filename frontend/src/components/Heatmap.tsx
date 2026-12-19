@@ -3,7 +3,8 @@ import type { MouseEvent } from "react"
 import type { DailyMinutes, GitHubDailyPoint } from "@/lib/types"
 import { formatMinutes } from "@/lib/format"
 import type { HeatmapRange } from "@/lib/heatmapRange"
-import { dayKey } from "@/lib/studyStats"
+import { buildWeeks } from "@/lib/heatmapWeeks"
+import type { Cell } from "@/lib/heatmapWeeks"
 import { cn } from "@/lib/utils"
 
 const LEVELS = [
@@ -31,83 +32,29 @@ function formatDayLabel(key: string): string {
   })
 }
 
-function monthLabel(date: Date) {
-  const label = date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")
-  return label.charAt(0).toUpperCase() + label.slice(1)
-}
-
 const FULL_YEAR_WEEKS = 53
 const MIN_GRID_WIDTH = 640
 const WAVE_MS = 320
-const MONTH_CELL = "calc((100cqw - 156px) / 53)"
-
-type Cell = { key: string; minutes: number; githubActivity: number; hidden: boolean }
 
 type Hover = { cell: Cell; left: number; top: number }
 
-function buildWeeks(data: DailyMinutes[], githubData: GitHubDailyPoint[] | undefined, range: HeatmapRange) {
-  const byDay = new Map(data.map((d) => [d.day, d.minutes]))
-  const githubByDay = new Map((githubData ?? []).map((d) => [d.date, d.contributionCount]))
-  const cursor = new Date(range.gridStart)
-
-  const weeks: Cell[][] = []
-  const months: { index: number; label: string }[] = []
-  while (dayKey(cursor) <= range.lastKey) {
-    const week: Cell[] = []
-    for (let i = 0; i < 7; i++) {
-      const key = dayKey(cursor)
-      const hidden = key < range.firstKey || key > range.visibleLastKey
-      if (!hidden && cursor.getDate() === 1) {
-        const last = months[months.length - 1]
-        if (!last || weeks.length - last.index >= 3) months.push({ index: weeks.length, label: monthLabel(cursor) })
-      }
-      week.push({
-        key,
-        minutes: hidden ? 0 : (byDay.get(key) ?? 0),
-        githubActivity: hidden ? 0 : (githubByDay.get(key) ?? 0),
-        hidden,
-      })
-      cursor.setDate(cursor.getDate() + 1)
-    }
-    weeks.push(week)
-  }
-  return { weeks, months }
-}
-
-const HeatmapGrid = memo(function HeatmapGrid({
-  weeks,
-  rows,
-  intro,
-}: {
-  weeks: Cell[][]
-  rows: boolean
-  intro: boolean
-}) {
-  const cellSize = rows ? { width: MONTH_CELL, height: MONTH_CELL } : undefined
+const HeatmapGrid = memo(function HeatmapGrid({ weeks, intro }: { weeks: Cell[][]; intro: boolean }) {
   const waveStep = WAVE_MS / weeks.length
   return (
-    <div
-      className={rows ? "flex flex-col gap-[3px]" : "grid gap-[3px]"}
-      style={rows ? { minHeight: `calc(${MONTH_CELL} * 7 + 18px)` } : { gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
-    >
+    <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
       {weeks.map((week, index) => (
-        <div key={index} className={rows ? "flex gap-[3px]" : "flex flex-col gap-[3px]"}>
+        <div key={index} className="flex flex-col gap-[3px]">
           {week.map((cell, row) =>
             cell.hidden ? (
-              <div key={cell.key} className={cn("flex-none", !rows && "aspect-square w-full")} style={cellSize} />
+              <div key={cell.key} className="aspect-square w-full" />
             ) : (
               <div
                 key={cell.key}
                 data-week={index}
                 data-row={row}
-                style={{
-                  ...cellSize,
-                  animationDelay: `${intro ? 450 + index * 9 : index * waveStep}ms`,
-                  animationFillMode: "backwards",
-                }}
+                style={{ animationDelay: `${intro ? 450 + index * 9 : index * waveStep}ms`, animationFillMode: "backwards" }}
                 className={cn(
-                  "flex-none rounded-full animate-in fade-in duration-500 ease-out motion-reduce:animate-none",
-                  !rows && "aspect-square w-full",
+                  "aspect-square w-full rounded-full animate-in fade-in duration-500 ease-out motion-reduce:animate-none",
                   levelClass(cell.minutes),
                 )}
               />
@@ -132,25 +79,25 @@ export function Heatmap({
   const scrollRef = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<Hover | null>(null)
   const [visible, setVisible] = useState(false)
-  const [firstRange, setFirstRange] = useState(range)
+  const [previousRange, setPreviousRange] = useState(range)
   const [intro, setIntro] = useState(true)
-  if (firstRange !== range) {
-    setFirstRange(range)
+  if (previousRange !== range) {
+    setPreviousRange(range)
     setIntro(false)
+    setVisible(false)
   }
 
-  const rows = range.layout === "rows"
   const { weeks, months } = useMemo(() => buildWeeks(data, githubData, range), [data, githubData, range])
   const lastVisibleWeek = weeks.findLastIndex((week) => week.some((cell) => !cell.hidden))
   const weekCount = weeks.length
 
   useEffect(() => {
     const el = scrollRef.current
-    if (el) el.scrollLeft = rows ? 0 : Math.max(0, ((lastVisibleWeek + 1) / weekCount) * el.scrollWidth - el.clientWidth)
-  }, [lastVisibleWeek, weekCount, rows])
+    if (el) el.scrollLeft = Math.max(0, ((lastVisibleWeek + 1) / weekCount) * el.scrollWidth - el.clientWidth)
+  }, [lastVisibleWeek, weekCount])
 
   const activeDays = useMemo(() => weeks.flat().filter((c) => c.minutes > 0).length, [weeks])
-  const widthRatio = rows ? 1 : Math.min(1, weekCount / FULL_YEAR_WEEKS)
+  const widthRatio = Math.min(1, weekCount / FULL_YEAR_WEEKS)
   const columns = { gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }
 
   function handleMove(event: MouseEvent<HTMLDivElement>) {
@@ -180,21 +127,16 @@ export function Heatmap({
             style={{
               width: `${widthRatio * 100}%`,
               minWidth: `${widthRatio * MIN_GRID_WIDTH}px`,
-              containerType: "inline-size",
             }}
           >
             <div className="grid text-[10px] text-muted-foreground" style={columns}>
-              {rows ? (
-                <span>&nbsp;</span>
-              ) : (
-                months.map((m) => (
-                  <span key={m.index} style={{ gridColumnStart: m.index + 1, gridRowStart: 1 }} className="col-span-3 whitespace-nowrap">
-                    {m.label}
-                  </span>
-                ))
-              )}
+              {months.map((m) => (
+                <span key={m.index} style={{ gridColumnStart: m.index + 1, gridRowStart: 1 }} className="col-span-3 whitespace-nowrap">
+                  {m.label}
+                </span>
+              ))}
             </div>
-            <HeatmapGrid key={`${range.firstKey}|${range.lastKey}`} weeks={weeks} rows={rows} intro={intro} />
+            <HeatmapGrid key={`${range.firstKey}|${range.lastKey}`} weeks={weeks} intro={intro} />
           </div>
         </div>
         {hover && (

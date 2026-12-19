@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { heatmapRange, heatmapYears } from "../src/lib/heatmapRange.ts"
+import { buildWeeks } from "../src/lib/heatmapWeeks.ts"
 
 const today = new Date(2027, 0, 2, 15, 30)
 
@@ -22,11 +23,9 @@ const today = new Date(2027, 0, 2, 15, 30)
   const range = heatmapRange("30d", 2027, today)
   assert.equal(range.firstKey, "2026-12-04")
   assert.equal(range.lastKey, "2027-01-02")
-  assert.equal(range.layout, "rows")
   assert.equal(range.gridStart.getDay(), 0)
   assert.equal(range.gridStart.getDate(), 29)
   assert.equal(range.countLabel, "nos últimos 30 dias")
-  assert.equal(heatmapRange("12m", 2027, today).layout, "columns")
 }
 
 {
@@ -53,4 +52,25 @@ const today = new Date(2027, 0, 2, 15, 30)
   ]
   assert.deepEqual(heatmapYears(days, 2027), [2025, 2026, 2027])
   assert.deepEqual(heatmapYears([], 2027), [2027])
+}
+
+{
+  const visible = (period, year, data = []) => {
+    const { weeks } = buildWeeks(data, undefined, heatmapRange(period, year, today))
+    return { weeks, cells: weeks.flat().filter((c) => !c.hidden) }
+  }
+
+  const month = visible("30d", 2027, [{ day: "2026-12-31", minutes: 45 }])
+  assert.equal(month.cells.length, 30)
+  assert.equal(month.weeks.length, 5)
+  assert.equal(month.cells[0].key, "2026-12-04")
+  assert.equal(month.cells.at(-1).key, "2027-01-02")
+  assert.equal(month.cells.find((c) => c.key === "2026-12-31").minutes, 45)
+
+  const year = visible("year", 2026)
+  assert.equal(year.cells.length, 365)
+  assert.equal(year.weeks.length, 53)
+
+  assert.equal(visible("year", 2027).cells.length, 2)
+  assert.equal(visible("12m", 2027).cells.at(-1).key, "2027-01-02")
 }

@@ -1,36 +1,30 @@
 import { useCallback, useState } from "react"
+import { useAuth } from "@/context/AuthContext"
 
-const storageKey = (name: string, userId: string) => `astra:${name}:${userId}`
-
-function load<T extends string | number>(name: string, userId: string | undefined, allowed: readonly T[], fallback: T): T {
-  if (!userId) return fallback
+function load<T extends string | number>(key: string, allowed: readonly T[], fallback: T): T {
   try {
-    const stored = localStorage.getItem(storageKey(name, userId))
+    const stored = localStorage.getItem(key)
     return allowed.find((option) => String(option) === stored) ?? fallback
   } catch {
     return fallback
   }
 }
 
-export function useStoredChoice<T extends string | number>(
-  name: string,
-  userId: string | undefined,
-  allowed: readonly T[],
-  fallback: T,
-) {
-  const [value, setValue] = useState(() => load(name, userId, allowed, fallback))
+export function useStoredChoice<T extends string | number>(name: string, allowed: readonly T[], fallback: T) {
+  const { user } = useAuth()
+  const key = `astra:${name}:${user?.id}`
+  const [value, setValue] = useState(() => load(key, allowed, fallback))
 
   const choose = useCallback(
     (next: T) => {
       setValue(next)
-      if (!userId) return
       try {
-        localStorage.setItem(storageKey(name, userId), String(next))
+        localStorage.setItem(key, String(next))
       } catch {
         // storage indisponível não deve quebrar o dashboard
       }
     },
-    [name, userId],
+    [key],
   )
 
   return [value, choose] as const
