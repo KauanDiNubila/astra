@@ -77,6 +77,13 @@ class StatsServicesTest {
     }
 
     @Test
+    void historicoComecaNoInicioDosTempos() {
+        statsService.history(ANA);
+
+        verify(focusedMinutesPort).dailySince(ANA, StatsCalendar.startOf(LocalDate.EPOCH));
+    }
+
+    @Test
     void rankingNumeraNaOrdemEUsaNomeVazioParaQuemSumiu() {
         when(minutesByUserPort.since(StatsCalendar.startOf(StatsCalendar.today()))).thenReturn(List.of(
                 new UserMinutes(BIA, 90), new UserMinutes(CAIO, 40)));

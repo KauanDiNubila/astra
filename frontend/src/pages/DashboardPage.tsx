@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import type { ReactNode } from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 import {
   byCategoryQuery,
@@ -9,12 +10,17 @@ import {
   heatmapQuery,
   invalidateGoals,
 } from "@/lib/queryClient"
+import { useAuth } from "@/context/AuthContext"
 import { useGitHub } from "@/context/GitHubContext"
 import { usePomodoro } from "@/context/PomodoroContext"
 import { formatMinutes } from "@/lib/format"
+import { heatmapRange, heatmapYears } from "@/lib/heatmapRange"
+import { loadHeatmapPeriod, saveHeatmapPeriod } from "@/lib/heatmapPeriodPreference"
+import type { HeatmapPeriod } from "@/lib/heatmapRange"
 import { dayKey } from "@/lib/studyStats"
 import { enterAt } from "@/lib/utils"
 import { StatGridSkeleton } from "@/components/StatGridSkeleton"
+import { Button } from "@/components/ui/button"
 import { GitHubActivityCard } from "@/components/GitHubActivityCard"
 import { Heatmap } from "@/components/Heatmap"
 import { FocusTrendChart } from "@/components/FocusTrendChart"
@@ -28,6 +34,13 @@ const trendPeriods = [
   { key: 7, label: "7 dias" },
   { key: 30, label: "30 dias" },
   { key: 90, label: "90 dias" },
+] as const
+
+const heatmapPeriods = [
+  { key: "30d", label: "Mês" },
+  { key: "6m", label: "6 meses" },
+  { key: "12m", label: "12 meses" },
+  { key: "year", label: "Ano" },
 ] as const
 
 const categoryPeriods = [
@@ -57,6 +70,9 @@ export function DashboardPage() {
   const { status: githubStatus } = useGitHub()
   const [trendPeriod, setTrendPeriod] = useState<TrendPeriodDays>(30)
   const [categoryPeriod, setCategoryPeriod] = useState<CategoryPeriodDays>(30)
+  const { user } = useAuth()
+  const [heatmapPeriod, setHeatmapPeriod] = useState<HeatmapPeriod>(() => loadHeatmapPeriod(user?.id))
+  const [heatmapYear, setHeatmapYear] = useState(() => new Date().getFullYear())
   const [editGoalsOpen, setEditGoalsOpen] = useState(false)
 
   const dashboardResult = useQuery(dashboardQuery)
@@ -73,6 +89,19 @@ export function DashboardPage() {
   const categoryMinutes = useMemo(() => categoryResult.data ?? [], [categoryResult.data])
   const loading = dashboardResult.isPending || heatmapResult.isPending
   const error = (dashboardResult.isError && !dashboardResult.data) || (heatmapResult.isError && !heatmapResult.data)
+
+  const currentYear = new Date().getFullYear()
+  const heatmapYearOptions = useMemo(() => heatmapYears(heatmap, currentYear), [heatmap, currentYear])
+  const selectedYear = heatmapYearOptions.includes(heatmapYear) ? heatmapYear : currentYear
+  const range = useMemo(
+    () => heatmapRange(heatmapPeriod, selectedYear, new Date()),
+    [heatmapPeriod, selectedYear],
+  )
+
+  function changeHeatmapPeriod(period: HeatmapPeriod) {
+    setHeatmapPeriod(period)
+    saveHeatmapPeriod(user?.id, period)
+  }
 
   const trendData = useMemo(() => {
     const byDay = new Map(heatmap.map((d) => [d.day, d.minutes]))
@@ -118,8 +147,25 @@ export function DashboardPage() {
         />
       </div>
 
-      <Panel title="Atividade" summary="Último ano" delay={0.32}>
-        <Heatmap data={heatmap} githubData={githubHeatmap} />
+      <Panel
+        title="Atividade"
+        summary={range.summary}
+        delay={0.32}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {heatmapPeriod === "year" && (
+              <YearStepper years={heatmapYearOptions} value={selectedYear} onChange={setHeatmapYear} />
+            )}
+            <PeriodToggle
+              periods={heatmapPeriods}
+              value={heatmapPeriod}
+              onChange={changeHeatmapPeriod}
+              layoutId="heatmap-period-pill"
+            />
+          </div>
+        }
+      >
+        <Heatmap data={heatmap} githubData={githubHeatmap} range={range} />
       </Panel>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -199,7 +245,7 @@ function Panel({
   )
 }
 
-function PeriodToggle<T extends number>({
+function PeriodToggle<T extends number | string>({
   periods,
   value,
   onChange,
@@ -223,6 +269,35 @@ function PeriodToggle<T extends number>({
           {p.label}
         </PillToggleButton>
       ))}
+    </div>
+  )
+}
+
+function YearStepper({ years, value, onChange }: { years: number[]; value: number; onChange: (year: number) => void }) {
+  const index = years.indexOf(value)
+  return (
+    <div className="flex w-fit items-center gap-1 rounded-md border bg-muted/30 p-1">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Ano anterior"
+        disabled={index <= 0}
+        onClick={() => onChange(years[index - 1])}
+      >
+        <ChevronLeft />
+      </Button>
+      <span className="min-w-10 text-center text-xs font-medium tabular-nums">{value}</span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label="Próximo ano"
+        disabled={index >= years.length - 1}
+        onClick={() => onChange(years[index + 1])}
+      >
+        <ChevronRight />
+      </Button>
     </div>
   )
 }
