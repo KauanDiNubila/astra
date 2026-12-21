@@ -66,7 +66,7 @@ export function StatStrip({
         <WeekDelta current={weekMinutes} previous={previousWeekMinutes} />
       </Stat>
       <Stat label="Total" value={formatMinutes(total)}>
-        {dailyAverage > 0 ? `Média de ${formatMinutes(dailyAverage)} por dia nos últimos 30 dias` : "Sem estudo nos últimos 30 dias"}
+        {dailyAverage > 0 ? `Média de ${formatMinutes(dailyAverage)} por dia estudado nos últimos 30 dias` : "Sem estudo nos últimos 30 dias"}
       </Stat>
       <Stat label="Streak" value={formatDays(days)}>
         {bestStreak > streak ? `Recorde: ${formatDays(bestStreak)}` : streak > 0 ? "Seu recorde no último ano" : "Estude hoje para começar"}

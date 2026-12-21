@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react"
 import type { ReactNode } from "react"
-import { api } from "@/lib/api"
+import { toast } from "sonner"
+import { api, getErrorMessage } from "@/lib/api"
 import { invalidateGitHub } from "@/lib/queryClient"
 import type { GitHubConnectionStatus } from "@/lib/types"
 
@@ -55,6 +56,9 @@ export function GitHubProvider({ children }: { children: ReactNode }) {
       await api.post("/github/sync")
       await refresh()
       await invalidateGitHub()
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Não foi possível sincronizar com o GitHub"))
+      await refresh()
     } finally {
       setSyncing(false)
     }
