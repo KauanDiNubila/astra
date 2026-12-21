@@ -151,7 +151,7 @@ export function Heatmap({
             <div className="grid gap-1">
               <span className="font-medium text-foreground">{formatDayLabel(hover.cell.key)}</span>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-muted-foreground">estudo</span>
+                <span className="text-muted-foreground">foco</span>
                 <span className="font-medium text-foreground tabular-nums">
                   {hover.cell.minutes > 0 ? formatMinutes(hover.cell.minutes) : "0 min"}
                 </span>
@@ -168,7 +168,7 @@ export function Heatmap({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>
-          <span className="font-medium text-foreground tabular-nums">{activeDays}</span> dias com estudo {range.countLabel}
+          <span className="font-medium text-foreground tabular-nums">{activeDays}</span> dias com foco {range.countLabel}
         </span>
         <span className="flex items-center gap-1.5">
           Menos

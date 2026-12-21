@@ -18,7 +18,7 @@ function Stat({ label, value, children }: { label: string; value: string; childr
 
 function WeekDelta({ current, previous }: { current: number; previous: number }) {
   if (previous === 0) {
-    return <>{current > 0 ? "Sem estudo na semana passada até hoje" : "Nada ainda nesta semana"}</>
+    return <>{current > 0 ? "Sem foco na semana passada até hoje" : "Nada ainda nesta semana"}</>
   }
   const pct = Math.round(((current - previous) / previous) * 100)
   const up = pct >= 0
@@ -66,10 +66,10 @@ export function StatStrip({
         <WeekDelta current={weekMinutes} previous={previousWeekMinutes} />
       </Stat>
       <Stat label="Total" value={formatMinutes(total)}>
-        {dailyAverage > 0 ? `Média de ${formatMinutes(dailyAverage)} por dia estudado nos últimos 30 dias` : "Sem estudo nos últimos 30 dias"}
+        {dailyAverage > 0 ? `Média de ${formatMinutes(dailyAverage)} por dia nos últimos 30 dias` : "Sem foco nos últimos 30 dias"}
       </Stat>
       <Stat label="Streak" value={formatDays(days)}>
-        {bestStreak > streak ? `Recorde: ${formatDays(bestStreak)}` : streak > 0 ? "Seu recorde no último ano" : "Estude hoje para começar"}
+        {bestStreak > streak ? `Recorde: ${formatDays(bestStreak)}` : streak > 0 ? "Seu recorde no último ano" : "Faça um foco hoje para começar"}
       </Stat>
     </motion.div>
   )
