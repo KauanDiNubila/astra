@@ -112,6 +112,8 @@ export function DashboardPage() {
 
   const trendTotal = trendData.reduce((sum, d) => sum + d.minutes, 0)
   const categoryTotal = categoryData.reduce((sum, c) => sum + c.minutes, 0)
+  const monthStart = lastNDays(30)[0]
+  const monthAverage = activeDayAverage(heatmap.filter((d) => d.day >= monthStart))
 
   if (loading) {
     return <StatGridSkeleton />
@@ -133,7 +135,7 @@ export function DashboardPage() {
           weekMinutes={data.weekMinutes}
           previousWeekMinutes={data.previousWeekMinutes}
           totalMinutes={data.totalMinutes}
-          dailyAverage={activeDayAverage(heatmap.filter((d) => d.day >= lastNDays(30)[0]))}
+          dailyAverage={monthAverage}
           streak={data.currentStreak}
           bestStreak={data.longestStreak}
         />

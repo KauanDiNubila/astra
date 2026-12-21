@@ -54,12 +54,11 @@ export function GitHubProvider({ children }: { children: ReactNode }) {
     setSyncing(true)
     try {
       await api.post("/github/sync")
-      await refresh()
       await invalidateGitHub()
     } catch (error) {
       toast.error(getErrorMessage(error, "Não foi possível sincronizar com o GitHub"))
-      await refresh()
     } finally {
+      await refresh()
       setSyncing(false)
     }
   }
