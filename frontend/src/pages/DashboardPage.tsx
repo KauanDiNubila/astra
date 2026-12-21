@@ -166,7 +166,7 @@ export function DashboardPage() {
         <Panel
           title="Tempo de foco"
           delay={0.42}
-          summary={trendTotal > 0 ? `${formatMinutes(trendTotal)} · média de ${formatMinutes(activeDayAverage(trendData))} por dia estudado` : undefined}
+          summary={trendTotal > 0 ? `${formatMinutes(trendTotal)} · média de ${formatMinutes(activeDayAverage(trendData))} por dia` : undefined}
           actions={
             <PeriodToggle
               periods={trendPeriods}
