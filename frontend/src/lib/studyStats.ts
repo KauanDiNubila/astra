@@ -8,3 +8,8 @@ export function dayKey(date: Date): string {
 export function formatDays(n: number) {
   return n === 1 ? "1 dia" : `${n} dias`
 }
+
+export function activeDayAverage(days: { minutes: number }[]) {
+  const active = days.filter((d) => d.minutes > 0)
+  return active.length ? Math.round(active.reduce((sum, d) => sum + d.minutes, 0) / active.length) : 0
+}

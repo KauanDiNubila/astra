@@ -16,7 +16,7 @@ import { usePomodoro } from "@/context/PomodoroContext"
 import { formatMinutes } from "@/lib/format"
 import { HEATMAP_PERIODS, heatmapRange, heatmapYears } from "@/lib/heatmapRange"
 import type { HeatmapPeriod } from "@/lib/heatmapRange"
-import { dayKey } from "@/lib/studyStats"
+import { activeDayAverage, dayKey } from "@/lib/studyStats"
 import { enterAt } from "@/lib/utils"
 import { StatGridSkeleton } from "@/components/StatGridSkeleton"
 import { Button } from "@/components/ui/button"
@@ -112,6 +112,8 @@ export function DashboardPage() {
 
   const trendTotal = trendData.reduce((sum, d) => sum + d.minutes, 0)
   const categoryTotal = categoryData.reduce((sum, c) => sum + c.minutes, 0)
+  const monthStart = lastNDays(30)[0]
+  const monthAverage = activeDayAverage(heatmap.filter((d) => d.day >= monthStart))
 
   if (loading) {
     return <StatGridSkeleton />
@@ -133,7 +135,7 @@ export function DashboardPage() {
           weekMinutes={data.weekMinutes}
           previousWeekMinutes={data.previousWeekMinutes}
           totalMinutes={data.totalMinutes}
-          dailyAverage={Math.round(data.last30DaysMinutes / 30)}
+          dailyAverage={monthAverage}
           streak={data.currentStreak}
           bestStreak={data.longestStreak}
         />
@@ -164,7 +166,7 @@ export function DashboardPage() {
         <Panel
           title="Tempo de foco"
           delay={0.42}
-          summary={trendTotal > 0 ? `${formatMinutes(trendTotal)} · média de ${formatMinutes(Math.round(trendTotal / trendPeriod))} por dia` : undefined}
+          summary={trendTotal > 0 ? `${formatMinutes(trendTotal)} · média de ${formatMinutes(activeDayAverage(trendData))} por dia estudado` : undefined}
           actions={
             <PeriodToggle
               periods={trendPeriods}
